@@ -15,7 +15,10 @@ final class FloatingNotePanel: NSPanel {
             defer: false
         )
 
-        self.isFloatingPanel = true
+        // isFloatingPanel is intentionally NOT set to true here.
+        // Setting it globally causes macOS to keep the panel above normal windows
+        // even when the level is set to .normal, as long as the panel is key.
+        // Instead, we control floating behaviour entirely via NSWindow.Level in updateLevel().
         self.isMovableByWindowBackground = true
         self.isOpaque = false
         self.backgroundColor = .clear
@@ -41,8 +44,15 @@ final class FloatingNotePanel: NSPanel {
         let targetLevel: NSWindow.Level = isPinned ? .floating : .normal
         if self.level != targetLevel {
             self.level = targetLevel
-            if isPinned {
-                self.orderFront(nil)
+            if isVisible {
+                orderOut(nil)
+                if isPinned {
+                    orderFront(nil)
+                } else {
+                    // Send the unpinned note to the back of the normal window stack
+                    // so it immediately drops behind other active app windows.
+                    orderBack(nil)
+                }
             }
         }
     }
