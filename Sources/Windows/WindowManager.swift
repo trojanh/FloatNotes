@@ -138,6 +138,52 @@ final class WindowManager: NSObject, NSWindowDelegate {
         noteStore.unpinAllNotes()
     }
 
+    // Calculate next stack position for a note matching the "Stack pinned notes" layout
+    static func nextStackedPosition(existingNotes: [StickyNote], noteWidth: Double, noteHeight: Double) -> CGPoint {
+        let screen = NSScreen.main ?? NSScreen.screens.first
+        let visibleFrame = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
+
+        let rightPadding: CGFloat = 24.0
+        let topPadding: CGFloat = 20.0
+        let bottomPadding: CGFloat = 20.0
+        let noteSpacing: CGFloat = 14.0
+        let columnSpacing: CGFloat = 18.0
+
+        let minY = visibleFrame.origin.y + bottomPadding
+        let initialTopY = visibleFrame.origin.y + visibleFrame.size.height - topPadding
+
+        var currentColumnRightX = visibleFrame.origin.x + visibleFrame.size.width - rightPadding
+        var currentTopY = initialTopY
+        var currentColumnMaxWidth: CGFloat = 0
+
+        for note in existingNotes {
+            let noteW = CGFloat(note.width)
+            let noteH = CGFloat(note.height)
+
+            if currentTopY - noteH < minY && currentTopY < initialTopY {
+                currentColumnRightX -= (currentColumnMaxWidth + columnSpacing)
+                currentTopY = initialTopY
+                currentColumnMaxWidth = 0
+            }
+
+            currentColumnMaxWidth = max(currentColumnMaxWidth, noteW)
+            currentTopY = (currentTopY - noteH) - noteSpacing
+        }
+
+        let newW = CGFloat(noteWidth)
+        let newH = CGFloat(noteHeight)
+
+        if currentTopY - newH < minY && currentTopY < initialTopY {
+            currentColumnRightX -= (currentColumnMaxWidth + columnSpacing)
+            currentTopY = initialTopY
+        }
+
+        let targetX = currentColumnRightX - newW
+        let targetY = currentTopY - newH
+
+        return CGPoint(x: targetX, y: targetY)
+    }
+
     func reorganizePinnedNotes() {
         // Collect pinned notes in their current View All display order
         let pinnedNotes = noteStore.notes.filter { $0.isPinnedOnTop }

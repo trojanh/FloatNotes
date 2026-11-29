@@ -77,18 +77,36 @@ final class NoteStore: ObservableObject {
 
     @discardableResult
     func createNote(initialText: String = "", isVisible: Bool = true, isPinned: Bool = true, offset: CGPoint? = nil) -> StickyNote {
-        let baseCount = notes.count
-        let defaultX = 200.0 + Double((baseCount % 6) * 30)
-        let defaultY = 250.0 + Double((baseCount % 6) * 30)
+        let noteWidth = defaultNoteWidth
+        let noteHeight = defaultNoteHeight
+
+        let defaultPosition: CGPoint
+        if let offset = offset {
+            defaultPosition = offset
+        } else {
+            // Find existing visible notes that are aligned in stack format
+            let referenceNotes: [StickyNote]
+            if isPinned {
+                referenceNotes = notes.filter { $0.isPinnedOnTop && $0.isVisible }
+            } else {
+                let visible = notes.filter { $0.isVisible }
+                referenceNotes = visible.isEmpty ? notes : visible
+            }
+            defaultPosition = WindowManager.nextStackedPosition(
+                existingNotes: referenceNotes,
+                noteWidth: noteWidth,
+                noteHeight: noteHeight
+            )
+        }
 
         var newNote = StickyNote()
         newNote.text = initialText
         newNote.isVisible = isVisible
         newNote.isPinnedOnTop = isPinned
-        newNote.width = defaultNoteWidth
-        newNote.height = defaultNoteHeight
-        newNote.x = offset?.x != nil ? Double(offset!.x) : defaultX
-        newNote.y = offset?.y != nil ? Double(offset!.y) : defaultY
+        newNote.width = noteWidth
+        newNote.height = noteHeight
+        newNote.x = Double(defaultPosition.x)
+        newNote.y = Double(defaultPosition.y)
 
         notes.append(newNote)
         saveNow()
