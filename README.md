@@ -10,6 +10,14 @@ Designed with modern macOS translucency, clickable checklists, status tracking, 
 
 ---
 
+## 🎬 Demo
+
+![FloatNotes Demo](assets/FloatNotes_Demo.gif)
+
+*[Watch full-resolution MP4](assets/FloatNotes_Demo.mp4)*
+
+---
+
 ## 🌟 Key Features
 
 - **Cross-Space & Always On Top**: Floating borderless cards (`.floating` level + `.canJoinAllSpaces`) that don't vanish when switching spaces or working in full-screen apps.
